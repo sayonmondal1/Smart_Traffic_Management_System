@@ -65,4 +65,3 @@ def generate_challan(speed):
 if __name__ == "__main__":
 
     generate_challan(15.5)
-```
