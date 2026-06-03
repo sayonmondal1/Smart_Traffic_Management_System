@@ -1,44 +1,110 @@
 from gpiozero import DigitalInputDevice
 import time
 
-# IR Sensors
-ir1 = DigitalInputDevice(17)
-ir2 = DigitalInputDevice(27)
+from utils.logger import save_speed_log
+from violation.challan_generator import generate_challan
 
-DISTANCE_CM = 20  # Distance between IR1 and IR2
+# ==============================
+# CONFIGURATION
+# ==============================
+
+IR1_PIN = 17      # Start Sensor
+IR2_PIN = 27      # Speed Sensor
+IR3_PIN = 22      # Zebra Crossing Sensor
+
+DISTANCE_CM = 20
+SPEED_LIMIT = 10
+
+# ==============================
+# IR SENSOR SETUP
+# ==============================
+
+ir1 = DigitalInputDevice(IR1_PIN)
+ir2 = DigitalInputDevice(IR2_PIN)
+ir3 = DigitalInputDevice(IR3_PIN)
+
+print("===================================")
+print(" SMART TRAFFIC MANAGEMENT SYSTEM")
+print(" Speed + Zebra Crossing Module")
+print("===================================")
 
 while True:
 
-    # Vehicle reaches IR1
-    if ir1.value == 0:
+    try:
 
-        start_time = time.time()
+        # Vehicle reaches IR1
+        if ir1.value == 0:
 
-        print("\nVehicle detected at IR1")
+            start_time = time.time()
 
-        # Wait until vehicle reaches IR2
-        while ir2.value == 1:
-            time.sleep(0.01)
+            print("\nVehicle detected at IR1")
 
-        end_time = time.time()
+            # Wait for IR2
+            while ir2.value == 1:
+                time.sleep(0.01)
 
-        time_taken = end_time - start_time
+            end_time = time.time()
 
-        print(f"Time Taken: {time_taken:.2f} sec")
+            time_taken = end_time - start_time
 
-        # Calculate speed
-        speed = DISTANCE_CM / time_taken
+            if time_taken <= 0:
+                continue
 
-        print(f"Speed: {speed:.2f} cm/s")
+            # Speed Calculation
+            speed = DISTANCE_CM / time_taken
 
-        # Overspeed Check
-        SPEED_LIMIT = 10
+            print(f"Time Taken : {time_taken:.2f} sec")
+            print(f"Speed      : {speed:.2f} cm/s")
 
-        if speed > SPEED_LIMIT:
-            print("OVERSPEED VIOLATION")
-        else:
-            print("Speed Normal")
+            # Save Log
+            if speed > SPEED_LIMIT:
 
-        # Wait until vehicle leaves both sensors
-        while ir1.value == 0 or ir2.value == 0:
-            time.sleep(0.01)
+                print("OVERSPEED DETECTED")
+
+                save_speed_log(
+                    round(speed, 2),
+                    "OVERSPEED"
+                )
+
+                # Wait for Zebra Crossing
+                print("Waiting for Zebra Crossing...")
+
+                while ir3.value == 1:
+                    time.sleep(0.01)
+
+                print("Vehicle Entered Zebra Crossing")
+
+                print("ZEBRA CROSSING VIOLATION")
+
+                generate_challan(
+                    round(speed, 2)
+                )
+
+            else:
+
+                print("Speed Normal")
+
+                save_speed_log(
+                    round(speed, 2),
+                    "NORMAL"
+                )
+
+            # Wait until vehicle leaves sensors
+            while (
+                ir1.value == 0
+                or ir2.value == 0
+                or ir3.value == 0
+            ):
+                time.sleep(0.01)
+
+            print("Vehicle Passed Successfully")
+
+    except KeyboardInterrupt:
+
+        print("\nSystem Stopped")
+        break
+
+    except Exception as e:
+
+        print(f"\nError: {e}")
+        time.sleep(1)
