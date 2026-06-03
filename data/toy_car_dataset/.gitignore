@@ -1,0 +1,12 @@
+# Dataset
+data/toy_car_dataset/
+
+# YOLO training outputs
+runs/
+
+# Models
+*.pt
+
+# Python cache
+__pycache__/
+*.pyc

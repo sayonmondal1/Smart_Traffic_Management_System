@@ -1,0 +1,13 @@
+train: D:/Programming/Python/Python Projects/Smart_Traffic_Management_System/data/toy_car_dataset/train/images
+val: D:/Programming/Python/Python Projects/Smart_Traffic_Management_System/data/toy_car_dataset/valid/images
+test: D:/Programming/Python/Python Projects/Smart_Traffic_Management_System/data/toy_car_dataset/test/images
+
+nc: 1
+names: ['vehicle']
+
+roboflow:
+  workspace: ankans-workspace-jknah
+  project: toy-car-detection-favqi
+  version: 3
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/ankans-workspace-jknah/toy-car-detection-favqi/dataset/3
